@@ -1,1 +1,2 @@
-# Intentionally minimal. R8 is disabled for the first stable release build.
+# Projekt nutzt org.json und keine Reflection – Standardregeln genügen.
+-keep class eu.rj.birthdays.backup.** { *; }

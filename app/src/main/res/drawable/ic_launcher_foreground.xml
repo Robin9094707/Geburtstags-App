@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+
+    <!-- Flamme -->
+    <path android:fillColor="#FFFFD36B" android:pathData="M54,28c0,0 -4.5,5 -4.5,8.2a4.5,4.5 0,0 0,9 0c0,-3.2 -4.5,-8.2 -4.5,-8.2z" />
+    <!-- Kerze -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M51.8,41h4.4v10h-4.4z" />
+    <!-- Katzenohren -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M37,54l3,-9l7,7z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M71,54l-3,-9l-7,7z" />
+    <!-- Oberer Kuchen -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M36,52h36a4,4 0,0 1,4 4v8h-44v-8a4,4 0,0 1,4 -4z" />
+    <!-- Glasur-Tropfen -->
+    <path android:fillColor="#FFFFE3EE" android:pathData="M32,60c3,0 3,4 6,4s3,-4 6,-4s3,4 6,4s3,-4 6,-4s3,4 6,4s3,-4 6,-4s3,4 6,4s3,-4 2,-4v-2h-44z" />
+    <!-- Unterer Kuchen -->
+    <path android:fillColor="#FFFFC2D6" android:pathData="M28,64h52a3,3 0,0 1,3 3v11a3,3 0,0 1,-3 3h-52a3,3 0,0 1,-3 -3v-11a3,3 0,0 1,3 -3z" />
+</vector>

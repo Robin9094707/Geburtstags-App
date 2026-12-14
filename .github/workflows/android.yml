@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'claude/**' ]
   workflow_dispatch:
 
 permissions:
@@ -10,9 +10,9 @@ permissions:
 
 jobs:
   build:
-    name: Build stable debug APK
+    name: Build APK
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
@@ -27,18 +27,49 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '9.9.4'
+
+      # Gleichbleibender Signaturschlüssel, damit Updates ohne Deinstallation klappen.
+      # Bevorzugt aus dem Secret SIGNING_KEYSTORE_BASE64, sonst ein im Actions-Cache
+      # aufbewahrter Schlüssel.
+      - name: Restore signing key cache
+        id: keycache
+        uses: actions/cache@v4
+        with:
+          path: release.keystore
+          key: jessy-signing-key-v1
+
+      - name: Prepare signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PW: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > release.keystore
+            echo "SIGNING_STORE_PASSWORD=$STORE_PW" >> "$GITHUB_ENV"
+            echo "SIGNING_KEY_PASSWORD=$STORE_PW" >> "$GITHUB_ENV"
+            echo "SIGNING_KEY_ALIAS=${{ secrets.SIGNING_KEY_ALIAS || 'jessy' }}" >> "$GITHUB_ENV"
+          else
+            if [ ! -f release.keystore ]; then
+              keytool -genkeypair -v -keystore release.keystore -alias jessy -keyalg RSA -keysize 2048 \
+                -validity 10000 -storepass jessybirthdays -keypass jessybirthdays \
+                -dname "CN=Jessys Geburtstage, O=Private, C=DE"
+            fi
+            echo "SIGNING_STORE_PASSWORD=jessybirthdays" >> "$GITHUB_ENV"
+            echo "SIGNING_KEY_PASSWORD=jessybirthdays" >> "$GITHUB_ENV"
+            echo "SIGNING_KEY_ALIAS=jessy" >> "$GITHUB_ENV"
+          fi
 
       - name: Build APK
-        run: gradle --no-daemon clean :app:assembleDebug
+        run: gradle --no-daemon :app:assembleRelease
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk Geburtstags-App.apk
+        run: cp app/build/outputs/apk/release/app-release.apk Jessys-Geburtstage.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Geburtstags-App-APK
-          path: Geburtstags-App.apk
+          name: Jessys-Geburtstage-APK
+          path: Jessys-Geburtstage.apk
           if-no-files-found: error
           retention-days: 30
